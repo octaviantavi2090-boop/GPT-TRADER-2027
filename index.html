@@ -11,10 +11,18 @@ select{background:#202431;border:1px solid var(--line);border-radius:12px;paddin
 .pair{display:flex;justify-content:space-between;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:14px;margin-bottom:9px}.direction{font-size:38px;font-weight:900;margin:10px 0}.higher{color:var(--green)}.lower{color:var(--red)}.wait{color:var(--gold)}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:15px 0}.stat{background:#10131b;border:1px solid var(--line);border-radius:13px;padding:12px}.stat small{display:block;color:var(--muted);margin-bottom:5px}.stat b{font-size:17px}.meter{height:7px;background:#303541;border-radius:10px;overflow:hidden}.meter span{display:block;height:100%;width:0;background:var(--gold)}
 .nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(480px,100%);background:#0d0f15;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:12px 5px calc(12px + env(safe-area-inset-bottom));color:var(--muted)}.nav b{display:block;color:white;font-size:12px;margin-top:3px}.notice{font-size:11px;color:var(--muted);line-height:1.5;margin-top:15px}
-</style></head><body><main class="app">
+.trading-controls{display:none}body.connected .trading-controls{display:block}\n</style></head><body><main class="app">
 <div class="top"><div><div class="brand">✣ GPT TRADER 2027</div><div class="sub">Pocket Option · DEMO</div></div><div class="pill">● DEMO</div></div>
 <div class="eyebrow">TRADING SIGNALS</div><h1>Get signal</h1><div class="muted">Alege instrumentul și intervalul, apoi cere analiza.</div>
 <div class="hero"><div class="eyebrow">CONNECTION STATUS</div><div class="big" id="status">VERIFIC CONEXIUNEA…</div><div class="sub" id="statusDetail">Aștept cotații Pocket Option DEMO.</div></div>
+<div id="connectGate" class="hero" style="border-color:var(--gold)">
+<div class="eyebrow">PASUL 1 · CONECTARE OBLIGATORIE</div>
+<div class="big">Conectează Pocket Option DEMO</div>
+<div class="sub" style="line-height:1.6">Înainte de analize, pornește conectorul pe calculatorul pe care rulează serverul. Autentificarea se face direct în fereastra Pocket Option, pe contul DEMO. Nu introduce parola în Telegram.</div>
+<div class="notice" style="margin-top:12px">Pe calculator: deschide folderul GPT_TRADER_2027, pornește connect_pocket.py și finalizează conectarea la contul DEMO. Aplicația verifică automat conexiunea.</div>
+<button id="checkConnection" type="button" style="width:100%;margin-top:14px">↻ Verifică din nou conexiunea</button>
+</div>
+<div id="tradingControls" class="trading-controls">
 <div class="section"><div class="section-title">MARKET TYPE</div><div class="grid"><button class="active" id="normalTab" type="button">Normal</button><button id="otcTab" type="button">OTC</button><button type="button" disabled>More</button></div></div>
 <div class="section"><div class="section-title">TRADING PAIR</div><select id="pair"></select></div><div class="section"><div class="section-title">TRADE TIME</div><div class="grid" id="times"></div></div>
 <div class="section"><div class="section-title">FINE TUNING <b id="fineLabel" style="float:right;color:white">5 min</b></div><input class="slider" id="fine" type="range" min="1" max="60" value="5"><div class="sub">1 min <span style="float:right">1 h</span></div></div>
@@ -22,7 +30,7 @@ select{background:#202431;border:1px solid var(--line);border-radius:12px;paddin
 <div class="result" id="result"><div class="pair"><b id="resultPair">EUR/USD</b><span class="pill" id="resultTime">M5</span></div><div class="eyebrow">SIGNAL RESULT</div><div class="direction wait" id="direction">WAIT</div><div class="muted" id="resultNote">Aștept analiza.</div>
 <div class="stats"><div class="stat"><small>Trend · EMA</small><b id="trend">—</b></div><div class="stat"><small>Momentum · RSI</small><b id="rsi">—</b></div><div class="stat"><small>MACD</small><b id="macd">—</b></div><div class="stat"><small>Bollinger</small><b id="bb">—</b></div><div class="stat"><small>ADX proxy</small><b id="adx">—</b></div><div class="stat"><small>Volatility · ATR proxy</small><b id="atr">—</b></div></div>
 <div class="section-title">TECHNICAL SCORE <b id="score" style="float:right;color:var(--gold)">—</b></div><div class="meter"><span id="meter"></span></div><button id="newSignal" type="button" style="width:100%;margin-top:14px">↻ New signal</button></div>
-<div class="notice">Semnalele sunt strict informative. Scorul tehnic nu reprezintă probabilitate de câștig. Analiza pe tick-uri nu este echivalentă cu analiza lumânărilor OHLC oficiale. Nu execută tranzacții.</div></main>
+</div><div class="notice">Semnalele sunt strict informative. Scorul tehnic nu reprezintă probabilitate de câștig. Analiza pe tick-uri nu este echivalentă cu analiza lumânărilor OHLC oficiale. Nu execută tranzacții.</div></main>
 <nav class="nav"><div>⇄<b>Signal</b></div><div>♙<b>Account</b></div><div>⬡<b>Help</b></div></nav>
 <script>
 "use strict";
@@ -36,10 +44,19 @@ function setMarket(m){market=m;$("normalTab").classList.toggle("active",m==="nor
 function setPeriod(p){period=p;document.querySelectorAll("#times button").forEach(b=>b.classList.toggle("active",b.dataset.period===p));}
 function formatPair(p){let c=p.replace("_otc","");return c.replace(/^([A-Z]{3})([A-Z]{3})$/,"$1/$2")+(p.endsWith("_otc")?" OTC":"");}
 function showStatus(a,b){$("status").textContent=a;$("statusDetail").textContent=b||"";}
-async function requestStatus(){const init=tg&&tg.initData?tg.initData:"";if(!init){showStatus("DESCHIDE DIN TELEGRAM","Autentificarea nu este disponibilă în browserul obișnuit.");return;}
-try{const r=await fetch(API_BASE+"/api/status",{headers:{"X-Telegram-Init-Data":init,"Bypass-Tunnel-Reminder":"true"}});const d=await r.json();if(!r.ok)throw Error(d.detail||"HTTP "+r.status);showStatus(d.fresh?"DEMO CONNECTED":"AȘTEPT COTAȚII",d.bridge_connected?"Pod local conectat.":"Pornește connect_pocket.py.");}catch(e){showStatus("API NEACCESIBIL",e.message);}}
+async function requestStatus(){
+const init=tg&&tg.initData?tg.initData:"";
+if(!init){showStatus("DESCHIDE DIN TELEGRAM","Autentificarea nu este disponibilă în browserul obișnuit.");document.body.classList.remove("connected");return;}
+try{
+const r=await fetch(API_BASE+"/api/status",{headers:{"X-Telegram-Init-Data":init,"Bypass-Tunnel-Reminder":"true"}});
+const d=await r.json();if(!r.ok)throw Error(d.detail||"HTTP "+r.status);
+const ready=!!d.bridge_connected&&!!d.fresh;
+document.body.classList.toggle("connected",ready);
+showStatus(ready?"DEMO CONNECTED":"CONECTARE DEMO NECESARĂ",ready?"Pocket Option transmite cotații recente. Analizele sunt deblocate.":(d.bridge_connected?"Conectorul există, dar nu sosesc cotații recente.":"Pornește connect_pocket.py și conectează contul DEMO."));
+}catch(e){document.body.classList.remove("connected");showStatus("API NEACCESIBIL",e.message);}
+}
 async function requestSignal(){const init=tg&&tg.initData?tg.initData:"";$("result").style.display="block";$("resultPair").textContent=formatPair($("pair").value);$("resultTime").textContent=period;$("direction").textContent="ANALYZING…";$("direction").className="direction wait";$("resultNote").textContent="Cer analiza serverului…";$("getSignal").disabled=true;$("newSignal").disabled=true;
 try{if(!init)throw Error("Deschide Mini App-ul din Telegram, nu direct din Chrome.");const r=await fetch(API_BASE+"/api/analyze",{method:"POST",headers:{"Content-Type":"application/json","X-Telegram-Init-Data":init,"Bypass-Tunnel-Reminder":"true"},body:JSON.stringify({pair:$("pair").value,period:period,fine_tuning:Number($("fine").value)})});const d=await r.json();if(!r.ok)throw Error(d.detail||"Server HTTP "+r.status);const v=d.indicators||{};const names={HIGHER:"⬆ HIGHER",LOWER:"⬇ LOWER",WAIT:"⏳ WAIT"};$("direction").textContent=names[d.signal]||"⏳ WAIT";$("direction").className="direction "+(d.signal==="HIGHER"?"higher":d.signal==="LOWER"?"lower":"wait");$("resultNote").textContent=(d.reasons||[]).join(" · ")||d.label||"Fără confirmare";$("trend").textContent=v.ema9!=null&&v.ema21!=null&&v.ema50!=null?(v.ema9>v.ema21&&v.ema21>v.ema50?"UP":v.ema9<v.ema21&&v.ema21<v.ema50?"DOWN":"MIXED"):"—";$("rsi").textContent=v.rsi!=null?v.rsi.toFixed(1):"—";$("macd").textContent=v.macd!=null?v.macd.toFixed(6):"—";$("bb").textContent=v.bollinger_position!=null?v.bollinger_position.toFixed(1)+"%":"—";$("adx").textContent=v.adx_tick_proxy!=null?v.adx_tick_proxy.toFixed(1):"—";$("atr").textContent=v.atr_tick_proxy!=null?v.atr_tick_proxy.toPrecision(5):"—";$("score").textContent=(d.score??0)+" / 100";$("meter").style.width=(d.score??0)+"%";if(d.signal==="WAIT")$("resultNote").textContent+=" · "+(d.received??0)+"/"+(d.required??100)+" cotații";
 }catch(e){$("direction").textContent="ANALIZĂ INDISPONIBILĂ";$("direction").className="direction wait";$("resultNote").textContent=e.message;}finally{$("getSignal").disabled=false;$("newSignal").disabled=false;}}
-$("normalTab").addEventListener("click",()=>setMarket("normal"));$("otcTab").addEventListener("click",()=>setMarket("otc"));$("times").innerHTML=periods.map(p=>`<button type="button" data-period="${p}" class="${p===period?"active":""}">${p}</button>`).join("");$("times").addEventListener("click",e=>{const b=e.target.closest("button[data-period]");if(b)setPeriod(b.dataset.period);});$("fine").addEventListener("input",()=>$("fineLabel").textContent=$("fine").value+" min");$("getSignal").addEventListener("click",requestSignal);$("newSignal").addEventListener("click",requestSignal);setMarket("normal");requestStatus();
+$("normalTab").addEventListener("click",()=>setMarket("normal"));$("otcTab").addEventListener("click",()=>setMarket("otc"));$("times").innerHTML=periods.map(p=>`<button type="button" data-period="${p}" class="${p===period?"active":""}">${p}</button>`).join("");$("times").addEventListener("click",e=>{const b=e.target.closest("button[data-period]");if(b)setPeriod(b.dataset.period);});$("fine").addEventListener("input",()=>$("fineLabel").textContent=$("fine").value+" min");$("getSignal").addEventListener("click",requestSignal);$("newSignal").addEventListener("click",requestSignal);setMarket("normal");requestStatus();$("checkConnection").addEventListener("click",requestStatus);setInterval(requestStatus,5000);
 </script></body></html>
