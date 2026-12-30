@@ -9,9 +9,28 @@ button,select{font:inherit;color:white}button{border:1px solid var(--line);backg
 .section{margin:22px 0}.section-title{font-size:13px;color:var(--muted);margin:0 0 10px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.grid button.active{border-color:var(--gold);background:#34303a;box-shadow:inset 0 0 0 1px #8d713c}
 select{background:#202431;border:1px solid var(--line);border-radius:12px;padding:11px;width:100%}.slider{width:100%;accent-color:var(--gold)}.result{display:none;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:18px;margin-top:18px}
 .pair{display:flex;justify-content:space-between;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:14px;margin-bottom:9px}.direction{font-size:38px;font-weight:900;margin:10px 0}.higher{color:var(--green)}.lower{color:var(--red)}.wait{color:var(--gold)}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:15px 0}.stat{background:#10131b;border:1px solid var(--line);border-radius:13px;padding:12px}.stat small{display:block;color:var(--muted);margin-bottom:5px}.stat b{font-size:17px}.meter{height:7px;background:#303541;border-radius:10px;overflow:hidden}.meter span{display:block;height:100%;width:0;background:var(--gold);transition:width .25s ease,background .25s ease}.meter.buy span{background:var(--green)}.meter.sell span{background:var(--red)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:15px 0}.stat{background:#10131b;border:1px solid var(--line);border-radius:13px;padding:12px}.stat small{display:block;color:var(--muted);margin-bottom:5px}.stat b{font-size:17px}.meter{height:7px;background:#303541;border-radius:10px;overflow:hidden}.meter span{display:block;height:100%;width:0;background:var(--gold)}
 .nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(480px,100%);background:#0d0f15;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:12px 5px calc(12px + env(safe-area-inset-bottom));color:var(--muted)}.nav b{display:block;color:white;font-size:12px;margin-top:3px}.notice{font-size:11px;color:var(--muted);line-height:1.5;margin-top:15px}
-.trading-controls{display:none}body.connected .trading-controls{display:block}\n</style></head><body><main class="app">
+.trading-controls{display:none}body.connected .trading-controls{display:block}\n
+.loading-panel{display:none;position:relative;min-height:235px;margin-top:14px;padding:24px 18px 18px;border:1px solid #55442b;border-radius:22px;background:radial-gradient(circle at 18% 28%,rgba(224,166,64,.18),transparent 38%),linear-gradient(145deg,#22202a,#171922 65%,#211b16);overflow:hidden}
+.loader-orbit{width:88px;height:88px;border-radius:50%;border:2px solid rgba(232,185,78,.28);display:grid;place-items:center;box-shadow:0 0 28px rgba(232,185,78,.14);animation:orbitPulse 1.6s ease-in-out infinite}
+.loader-core{width:66px;height:66px;border-radius:50%;display:grid;place-items:center;color:#f5c45c;font-size:34px;background:radial-gradient(circle,#49361c,#17130d);border:2px solid #e8b94e;box-shadow:0 0 22px rgba(232,185,78,.32);animation:coreSpin 4s linear infinite}
+.loading-copy{position:absolute;left:122px;top:38px;right:15px}.loading-title{font-size:26px;font-weight:900}.loading-dots{color:var(--gold);animation:dotsPulse 1s steps(3,end) infinite}.loading-price{position:absolute;right:18px;top:112px;color:var(--green);font-weight:800;font-variant-numeric:tabular-nums}
+.loading-track{height:6px;border-radius:10px;background:#35333a;margin-top:30px;overflow:hidden}.loading-track span{display:block;width:12%;height:100%;border-radius:10px;background:linear-gradient(90deg,#bd812e,#f5d17b);transition:width .45s ease}
+.loading-steps{display:flex;justify-content:space-between;margin-top:12px;color:var(--muted);font-size:10px;letter-spacing:1px;font-weight:800}
+@keyframes orbitPulse{50%{transform:scale(1.06);box-shadow:0 0 38px rgba(232,185,78,.28)}}@keyframes coreSpin{to{transform:rotate(360deg)}}@keyframes dotsPulse{0%{opacity:.25}50%{opacity:1}100%{opacity:.25}}
+.signal-card{position:relative;overflow:hidden;margin-top:15px;padding:20px 17px;border-radius:22px;border:1px solid #54452f;background:radial-gradient(circle at 50% 0%,rgba(232,185,78,.15),transparent 62%),linear-gradient(145deg,#25212a,#171922);text-align:center}
+.signal-kicker{font-size:10px;font-weight:900;letter-spacing:1.8px;color:var(--gold)}
+.signal-direction{font-size:clamp(38px,11vw,56px);font-weight:950;line-height:1.12;margin:13px 0 2px;letter-spacing:-1px}
+.signal-subtitle{font-size:15px;font-weight:800;margin-top:4px}.signal-meta{font-size:12px;color:#aab2c2;line-height:1.55;margin-top:12px}
+.signal-card.buy .signal-direction,.signal-card.buy .signal-subtitle{color:var(--green)}.signal-card.sell .signal-direction,.signal-card.sell .signal-subtitle{color:var(--red)}.signal-card.wait .signal-direction{color:var(--gold)}
+.confidence-head{display:flex;justify-content:space-between;align-items:center;margin:20px 0 9px;color:#aeb6c5;font-weight:700}.confidence-head b{font-size:19px;color:var(--gold);font-variant-numeric:tabular-nums}
+.confidence-track{height:9px;border-radius:20px;background:#303541;overflow:hidden}.confidence-track span{display:block;height:100%;width:0;background:var(--gold);border-radius:20px;transition:width .8s cubic-bezier(.2,.8,.2,1),background .25s}
+.confidence-track.buy span{background:linear-gradient(90deg,#159b67,#43e5a5)}.confidence-track.sell span{background:linear-gradient(90deg,#c83c51,#ff6d79)}
+.confidence-caption{font-size:11px;color:var(--muted);line-height:1.45;margin-top:7px}
+.reason-box{padding:14px;border:1px solid var(--line);border-radius:14px;background:#10131b;margin-top:12px;color:#b9c1d0;font-size:13px;line-height:1.65}.reason-box .eyebrow{margin-bottom:7px}.reason-line{margin:3px 0}
+
+</style></head><body><main class="app">
 <div class="top"><div><div class="brand">✣ GPT TRADER 2027</div><div class="sub">Pocket Option · DEMO</div></div><div class="pill">● DEMO</div></div>
 <div class="eyebrow">TRADING SIGNALS</div><h1>Get signal</h1><div class="muted">Alege instrumentul și intervalul, apoi cere analiza.</div>
 <div class="hero"><div class="eyebrow">CONNECTION STATUS</div><div class="big" id="status">VERIFIC CONEXIUNEA…</div><div class="sub" id="statusDetail">Aștept cotații Pocket Option DEMO.</div></div>
@@ -27,10 +46,41 @@ select{background:#202431;border:1px solid var(--line);border-radius:12px;paddin
 <div class="section"><div class="section-title">TRADING PAIR</div><select id="pair"></select></div><div class="section"><div class="section-title">TRADE TIME</div><div class="grid" id="times"></div></div>
 <div class="section"><div class="section-title">FINE TUNING <b id="fineLabel" style="float:right;color:white">5 min</b></div><input class="slider" id="fine" type="range" min="1" max="60" value="5"><div class="sub">1 min <span style="float:right">1 h</span></div></div>
 <button class="primary" id="getSignal" type="button">Get signal</button>
-<div class="result" id="result"><div class="pair"><b id="resultPair">EUR/USD</b><span class="pill" id="resultTime">M5</span></div><div class="eyebrow">SIGNAL RESULT</div><div class="direction wait" id="direction">WAIT</div><div class="muted" id="resultNote">Aștept analiza.</div>
-<div class="stats"><div class="stat"><small>Trend · EMA</small><b id="trend">—</b></div><div class="stat"><small>Momentum · RSI</small><b id="rsi">—</b></div><div class="stat"><small>MACD</small><b id="macd">—</b></div><div class="stat"><small>Bollinger</small><b id="bb">—</b></div><div class="stat"><small>ADX proxy</small><b id="adx">—</b></div><div class="stat"><small>Volatility · ATR proxy</small><b id="atr">—</b></div></div>
-<div class="section-title"><b id="scoreLabel">DIRECȚIE / SCOR TEHNIC</b><b id="score" style="float:right;color:var(--gold)">—</b></div><div class="meter direction-meter" id="directionMeter"><span id="meter"></span></div><button id="newSignal" type="button" style="width:100%;margin-top:14px">↻ New signal</button></div>
-</div><div class="notice">Semnalele sunt strict informative. Scorul tehnic nu reprezintă probabilitate de câștig. Analiza pe tick-uri nu este echivalentă cu analiza lumânărilor OHLC oficiale. Nu execută tranzacții.</div></main>
+<div class="result" id="result">
+  <div class="pair"><b id="resultPair">EUR/USD</b><span class="pill" id="resultTime">M5</span></div>
+  <div class="loading-panel" id="loadingPanel">
+    <div class="loader-orbit"><div class="loader-core">✣</div></div>
+    <div class="loading-copy">
+      <div class="loading-title">Analyzing<span class="loading-dots">...</span></div>
+      <div class="muted" id="loadingStage">Citesc cotațiile live...</div>
+    </div>
+    <div class="loading-price" id="loadingPrice">LIVE</div>
+    <div class="loading-track"><span id="loadingProgress"></span></div>
+    <div class="loading-steps"><span id="loadingStep">1 / 4</span><span>ANALIZĂ TEHNICĂ</span></div>
+  </div>
+  <div id="resultContent" style="display:none">
+    <div class="signal-card" id="signalCard">
+      <div class="signal-kicker" id="signalKicker">SIGNAL READY</div>
+      <div class="signal-direction" id="direction">HIGHER</div>
+      <div class="signal-subtitle" id="signalSubtitle">BUY · Direcție ascendentă</div>
+      <div class="signal-meta" id="resultNote">Analiza indicatorilor</div>
+    </div>
+    <div class="confidence-head"><span>Confidence</span><b id="score">—</b></div>
+    <div class="confidence-track" id="directionMeter"><span id="meter"></span></div>
+    <div class="confidence-caption" id="confidenceCaption">Scor tehnic relativ al susținerii direcției</div>
+    <div class="stats">
+      <div class="stat"><small>Trend · EMA</small><b id="trend">—</b></div>
+      <div class="stat"><small>Momentum · RSI</small><b id="rsi">—</b></div>
+      <div class="stat"><small>MACD</small><b id="macd">—</b></div>
+      <div class="stat"><small>Bollinger</small><b id="bb">—</b></div>
+      <div class="stat"><small>ADX proxy</small><b id="adx">—</b></div>
+      <div class="stat"><small>Volatility · ATR proxy</small><b id="atr">—</b></div>
+    </div>
+    <div class="reason-box"><div class="eyebrow">CE INDICĂ PIAȚA</div><div id="reasonList">—</div></div>
+    <button id="newSignal" type="button" style="width:100%;margin-top:14px">↻ New signal</button>
+  </div>
+</div>
+<div class="notice">Semnalele sunt strict informative. Scorul tehnic nu reprezintă probabilitate de câștig. Analiza pe tick-uri nu este echivalentă cu analiza lumânărilor OHLC oficiale. Nu execută tranzacții.</div></main>
 <nav class="nav"><div>⇄<b>Signal</b></div><div>♙<b>Account</b></div><div>⬡<b>Help</b></div></nav>
 <script>
 "use strict";
@@ -48,15 +98,123 @@ async function requestStatus(){
 const init=tg&&tg.initData?tg.initData:"";
 if(!init){showStatus("DESCHIDE DIN TELEGRAM","Autentificarea nu este disponibilă în browserul obișnuit.");document.body.classList.remove("connected");return;}
 try{
-const r=await fetch(API_BASE+"/api/status",{headers:{"X-Telegram-Init-Data":init,"ngrok-skip-browser-warning":"true","Bypass-Tunnel-Reminder":"true"}});
+const r=await fetch(API_BASE+"/api/status",{headers:{"X-Telegram-Init-Data":init,"ngrok-skip-browser-warning":"1","Bypass-Tunnel-Reminder":"true"}});
 const d=await r.json();if(!r.ok)throw Error(d.detail||"HTTP "+r.status);
 const ready=!!d.bridge_connected&&!!d.fresh;
 document.body.classList.toggle("connected",ready);
 showStatus(ready?"DEMO CONNECTED":"CONECTARE DEMO NECESARĂ",ready?"Pocket Option transmite cotații recente. Analizele sunt deblocate.":(d.bridge_connected?"Conectorul există, dar nu sosesc cotații recente.":"Pornește connect_pocket.py și conectează contul DEMO."));
 }catch(e){document.body.classList.remove("connected");showStatus("API NEACCESIBIL",e.message);}
 }
-async function requestSignal(){const init=tg&&tg.initData?tg.initData:"";$("result").style.display="block";$("resultPair").textContent=formatPair($("pair").value);$("resultTime").textContent=period;$("direction").textContent="ANALYZING…";$("direction").className="direction wait";$("resultNote").textContent="Cer analiza serverului…";$("getSignal").disabled=true;$("newSignal").disabled=true;
-try{if(!init)throw Error("Deschide Mini App-ul din Telegram, nu direct din Chrome.");const r=await fetch(API_BASE+"/api/analyze",{method:"POST",headers:{"Content-Type":"application/json","X-Telegram-Init-Data":init,"ngrok-skip-browser-warning":"true","Bypass-Tunnel-Reminder":"true"},body:JSON.stringify({pair:$("pair").value,period:period,fine_tuning:Number($("fine").value)})});const d=await r.json();if(!r.ok)throw Error(d.detail||"Server HTTP "+r.status);const v=d.indicators||{};const side=d.direction||d.signal;const isBuy=side==="BUY"||side==="HIGHER";const isSell=side==="SELL"||side==="LOWER";const isWait=!(isBuy||isSell);$("direction").textContent=isBuy?"⬆ BUY":isSell?"⬇ SELL":"⏳ WAIT";$("direction").className="direction "+(isBuy?"higher":isSell?"lower":"wait");$("resultNote").textContent=(d.reasons||[]).join(" · ")||d.label||"Fără confirmare";$("trend").textContent=v.ema9!=null&&v.ema21!=null&&v.ema50!=null?(v.ema9>v.ema21&&v.ema21>v.ema50?"UP":v.ema9<v.ema21&&v.ema21<v.ema50?"DOWN":"MIXED"):"—";$("rsi").textContent=v.rsi!=null?v.rsi.toFixed(1):"—";$("macd").textContent=v.macd!=null?v.macd.toFixed(6):"—";$("bb").textContent=v.bollinger_position!=null?v.bollinger_position.toFixed(1)+"%":"—";$("adx").textContent=v.adx_tick_proxy!=null?v.adx_tick_proxy.toFixed(1):"—";$("atr").textContent=v.atr_tick_proxy!=null?v.atr_tick_proxy.toPrecision(5):"—";const pct=Math.max(0,Math.min(100,Number(d.score??0)));$("score").textContent=isWait?"—":pct+"%";$("scoreLabel").textContent=isBuy?"SCOR BUY":isSell?"SCOR SELL":"SCOR DIRECȚIONAL";$("directionMeter").classList.toggle("buy",isBuy);$("directionMeter").classList.toggle("sell",isSell);$("meter").style.width=(isWait?0:pct)+"%";if(isWait)$("resultNote").textContent+=" · "+(d.received??0)+"/"+(d.required??100)+" cotații";
-}catch(e){$("direction").textContent="ANALIZĂ INDISPONIBILĂ";$("direction").className="direction wait";$("resultNote").textContent=e.message;}finally{$("getSignal").disabled=false;$("newSignal").disabled=false;}}
+const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+async function requestSignal(){
+  const init=tg&&tg.initData?tg.initData:"";
+  $("result").style.display="block";
+  $("resultPair").textContent=formatPair($("pair").value);
+  $("resultTime").textContent=period;
+  $("loadingPanel").style.display="block";
+  $("resultContent").style.display="none";
+  $("getSignal").disabled=true;
+  $("newSignal").disabled=true;
+
+  const stages=[
+    "Citesc cotațiile live...",
+    "Calculez trendul și momentum...",
+    "Verific indicatorii și nivelurile...",
+    "Stabilesc direcția dominantă..."
+  ];
+  let stage=0;
+  const showStage=()=>{
+    $("loadingStage").textContent=stages[stage];
+    $("loadingStep").textContent=(stage+1)+" / 4";
+    $("loadingProgress").style.width=((stage+1)*25)+"%";
+    stage=Math.min(stage+1,3);
+  };
+  showStage();
+  const stageTimer=setInterval(showStage,650);
+  const started=Date.now();
+
+  try{
+    if(!init) throw Error("Deschide Mini App-ul din Telegram, nu direct din Chrome.");
+    const response=await fetch(API_BASE+"/api/analyze",{
+      method:"POST",
+      headers:{
+        "Content-Type":"application/json",
+        "X-Telegram-Init-Data":init,
+        "ngrok-skip-browser-warning":"1",
+        "Bypass-Tunnel-Reminder":"true"
+      },
+      body:JSON.stringify({
+        pair:$("pair").value,
+        period:period,
+        fine_tuning:Number($("fine").value)
+      })
+    });
+    const data=await response.json();
+    if(!response.ok) throw Error(data.detail||"Server HTTP "+response.status);
+
+    // Keep the loading animation visible briefly so the analysis transition is clear.
+    await sleep(Math.max(0,1100-(Date.now()-started)));
+    clearInterval(stageTimer);
+    $("loadingProgress").style.width="100%";
+    $("loadingStep").textContent="4 / 4";
+
+    const values=data.indicators||{};
+    const signal=data.signal;
+    const isHigher=signal==="HIGHER"||data.direction==="BUY"||signal==="BUY";
+    const isLower=signal==="LOWER"||data.direction==="SELL"||signal==="SELL";
+    const isWait=!(isHigher||isLower);
+    const kind=isHigher?"buy":isLower?"sell":"wait";
+    const confidence=Math.max(0,Math.min(100,Number(data.confidence??data.score??0)));
+
+    $("loadingPanel").style.display="none";
+    $("resultContent").style.display="block";
+    $("signalCard").className="signal-card "+kind;
+    $("direction").textContent=isHigher?"HIGHER":isLower?"LOWER":"WAIT";
+    $("signalKicker").textContent=isWait?"NO CLEAR DIRECTION":"SIGNAL READY";
+    $("signalSubtitle").textContent=isHigher?"BUY · Direcție ascendentă":isLower?"SELL · Direcție descendentă":"Piață fără direcție clară";
+    $("resultNote").textContent="Analiză calculată din cotațiile Pocket Option DEMO.";
+    $("score").textContent=isWait?"—":confidence.toFixed(1)+"%";
+    $("directionMeter").className="confidence-track "+kind;
+    $("meter").style.width=(isWait?0:confidence)+"%";
+    $("confidenceCaption").textContent=isWait
+      ?"Indicatorii nu susțin suficient o direcție în acest moment."
+      :"Scor euristic al susținerii direcției, nu probabilitate garantată de câștig.";
+
+    const trend=values.ema9!=null&&values.ema21!=null&&values.ema50!=null
+      ?(values.ema9>values.ema21&&values.ema21>values.ema50?"UPTREND":values.ema9<values.ema21&&values.ema21<values.ema50?"DOWNTREND":"MIXED")
+      :"—";
+    $("trend").textContent=trend;
+    $("rsi").textContent=values.rsi!=null?Number(values.rsi).toFixed(1):"—";
+    $("macd").textContent=values.macd!=null?Number(values.macd).toPrecision(5):"—";
+    $("bb").textContent=values.bollinger_position!=null?Number(values.bollinger_position).toFixed(1)+"%":"—";
+    $("adx").textContent=values.adx_tick_proxy!=null?Number(values.adx_tick_proxy).toFixed(1):"—";
+    $("atr").textContent=values.atr_tick_proxy!=null?Number(values.atr_tick_proxy).toPrecision(5):"—";
+
+    const reasons=Array.isArray(data.reasons)?data.reasons:[];
+    $("reasonList").innerHTML=reasons.length
+      ?reasons.map(reason=>'<div class="reason-line">• '+String(reason).replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]))+'</div>').join("")
+      :'<div class="reason-line">Nu există suficiente confirmări tehnice.</div>';
+    if(isWait && data.received!=null){
+      $("reasonList").innerHTML+='<div class="reason-line">Cotații disponibile: '+Number(data.received)+' / '+Number(data.required||100)+'</div>';
+    }
+  }catch(error){
+    clearInterval(stageTimer);
+    $("loadingPanel").style.display="none";
+    $("resultContent").style.display="block";
+    $("signalCard").className="signal-card wait";
+    $("direction").textContent="ANALYSIS ERROR";
+    $("signalKicker").textContent="CONNECTION / DATA";
+    $("signalSubtitle").textContent="Nu s-a putut calcula semnalul";
+    $("resultNote").textContent=error.message;
+    $("score").textContent="—";
+    $("directionMeter").className="confidence-track";
+    $("meter").style.width="0%";
+    $("confidenceCaption").textContent="Verifică serverul și cotațiile DEMO.";
+    $("reasonList").textContent=error.message;
+  }finally{
+    $("getSignal").disabled=false;
+    $("newSignal").disabled=false;
+  }
+}
 $("normalTab").addEventListener("click",()=>setMarket("normal"));$("otcTab").addEventListener("click",()=>setMarket("otc"));$("times").innerHTML=periods.map(p=>`<button type="button" data-period="${p}" class="${p===period?"active":""}">${p}</button>`).join("");$("times").addEventListener("click",e=>{const b=e.target.closest("button[data-period]");if(b)setPeriod(b.dataset.period);});$("fine").addEventListener("input",()=>$("fineLabel").textContent=$("fine").value+" min");$("getSignal").addEventListener("click",requestSignal);$("newSignal").addEventListener("click",requestSignal);setMarket("normal");requestStatus();$("checkConnection").addEventListener("click",requestStatus);setInterval(requestStatus,5000);
 </script></body></html>
