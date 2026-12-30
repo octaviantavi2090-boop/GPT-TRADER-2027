@@ -50,9 +50,35 @@ function setMarket(m){market=m;normalTab.classList.toggle('active',m==='normal')
 setMarket('normal');
 times.innerHTML=periods.map(p=>`<button class="${p===period?'active':''}" onclick="setPeriod('${p}',this)">${p}</button>`).join('');
 function setPeriod(p,el){period=p;document.querySelectorAll('#times button').forEach(b=>b.classList.remove('active'));el.classList.add('active')}
-function requestSignal(){
-  result.style.display='block';resultPair.textContent=pair.value.replace('_otc','').replace(/([A-Z]{3})([A-Z]{3})/,'$1/$2')+(market==='otc'?' OTC':'');resultTime.textContent=period;
-  direction.textContent='ANALYZING…';direction.className='direction wait';resultNote.textContent='Interfața este pregătită. Conectarea API pentru calculul live urmează să fie configurată.';
-  if(tg){tg.sendData(JSON.stringify({action:'analyze',pair:pair.value,market,period,fine_tuning:Number(fine.value)}))}
+const API_BASE="https://YOUR-API-DOMAIN"; // Va fi inlocuit dupa publicarea serverului Python
+async function requestSignal(){
+  result.style.display='block';
+  resultPair.textContent=pair.value.replace('_otc','').replace(/([A-Z]{3})([A-Z]{3})/,'$1/$2')+(market==='otc'?' OTC':'');
+  resultTime.textContent=period;
+  direction.textContent='ANALYZING…';direction.className='direction wait';
+  resultNote.textContent='Cer analiza serverului…';
+  getSignal.disabled=true;
+  try{
+    const response=await fetch(API_BASE+'/api/analyze',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({pair:pair.value,period:period,fine_tuning:Number(fine.value)})
+    });
+    if(!response.ok) throw new Error('Server HTTP '+response.status);
+    const d=await response.json(),v=d.indicators||{};
+    const names={HIGHER:'⬆ HIGHER',LOWER:'⬇ LOWER',WAIT:'⏳ WAIT'};
+    direction.textContent=names[d.signal]||'⏳ WAIT';
+    direction.className='direction '+(d.signal==='HIGHER'?'higher':d.signal==='LOWER'?'lower':'wait');
+    resultNote.textContent=(d.reasons||[]).join(' · ')||d.label||'Fara confirmare';
+    trend.textContent=v.ema9&&v.ema21&&v.ema50?(v.ema9>v.ema21&&v.ema21>v.ema50?'UP':v.ema9<v.ema21&&v.ema21<v.ema50?'DOWN':'MIXED'):'—';
+    rsi.textContent=v.rsi?.toFixed(1)??'—';macd.textContent=v.macd?.toFixed(6)??'—';
+    bb.textContent=v.bollinger_position?.toFixed(1)+'%'??'—';
+    adx.textContent=v.adx_tick_proxy?.toFixed(1)??'—';atr.textContent=v.atr_tick_proxy?.toPrecision(5)??'—';
+    score.textContent=(d.score??0)+' / 100';meter.style.width=(d.score??0)+'%';
+    if(d.signal==='WAIT') resultNote.textContent+=' · '+(d.received??0)+'/'+(d.required??100)+' cotatii';
+  }catch(e){
+    direction.textContent='API NEconectat';direction.className='direction wait';
+    resultNote.textContent='Serverul public nu este configurat sau nu este accesibil. '+e.message;
+  }finally{getSignal.disabled=false}
 }
+
 </script></body></html>
